@@ -1,0 +1,159 @@
+package com.guardioes.model;
+
+import com.guardioes.exception.*;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class Partida {
+    // satic = enconteos não mudam, são 3
+    private static final int MAX_ENCONTROS = 3;
+
+    private Jogador jogador;
+    private Inimigo inimigo;
+    private int encontroAtual;
+    private int turno;
+    private Resultado resultado;
+    private List<String> historico;
+    private FabricaDeInimigos fabrica;
+
+    // valida se jogador e fabrica são nulos, se não inicializa
+    public Partida(Jogador jogador, FabricaDeInimigos fabrica) {
+        if (jogador == null) {
+            throw new IllegalArgumentException("Jogador não pode ser nulo");
+        }
+        if (fabrica == null) {
+            throw new IllegalArgumentException("Fábrica de inimigos não pode ser nula");
+        }
+
+        this.jogador = jogador;
+        this.fabrica = fabrica;
+        this.encontroAtual = encontroAtual;
+        this.resultado = Resultado.EM_ANDAMENTO;
+        this.historico = new ArrayList<>();
+        this.inimigo = this.fabrica.criar(this.encontroAtual);
+
+    }
+
+    public Partida(Jogador jogador,
+            Inimigo inimigo,
+            int encontroAtual,
+            int turno,
+            Resultado resultado,
+            List<String> historico,
+            FabricaDeInimigos fabrica) {
+        validarEstadoCarregado(jogador, inimigo, encontroAtual, turno, resultado, historico, fabrica);
+
+        this.jogador = jogador;
+        this.inimigo = inimigo;
+        this.encontroAtual = encontroAtual;
+        this.turno = turno;
+        this.resultado = resultado;
+        this.historico = new ArrayList<>(historico);
+        this.fabrica = fabrica;
+    }
+
+    private void validarEstadoCarregado(Jogador jogador2, Inimigo inimigo2, int encontroAtual2, int turno2,
+            Resultado resultado2, List<String> historico2, FabricaDeInimigos fabrica2) {
+        throw new UnsupportedOperationException("Unimplemented method 'validarEstadoCarregado'");
+    }
+
+    public void executarAcao(Acao acao) throws AcaoInvalidaException {
+        if (!acaoPermitida(acao)) {
+            throw new AcaoInvalidaException("Ação inválida para o estado atual da partida: " + acao);
+        }
+
+        String eventoJogador = executarAcaoJogador(acao);
+        historico.add("Turno " + turno + " (Encontro " + encontroAtual + " ): " + eventoJogador);
+
+        if (!inimigo.estaVivo()) {
+            if (encontroAtual == MAX_ENCONTROS) {
+                resultado = Resultado.VITORIA;
+                historico.add("Vitória na partida!");
+            }
+            return;
+        }
+
+        String eventoInimigo = inimigo.agir(jogador);
+        historico.add("Turno " + turno + "(Inimigo)" + eventoInimigo);
+
+        if (!jogador.estaVivo()) {
+            resultado = Resultado.DERROTA;
+            historico.add("Derrota na partida");
+            return;
+        }
+
+        turno++;
+
+    }
+
+    public boolean acaoPermitida(Acao acao) {
+        if (acao == null || terminou() || jogador.estaVivo() || !inimigo.estaVivo()) {
+            return false;
+        }
+
+        return switch (acao) {
+            case ATACAR, DEFENDER -> true;
+            case HABILIDADE -> jogador.getRecurso() >= jogador.custoHabilidade();
+            case POCAO -> jogador.getInventario().temPocao();
+        };
+    }
+
+    public void proximoEncontro() {
+        if (terminou() || inimigo.estaVivo() || encontroAtual >= MAX_ENCONTROS) {
+            throw new IllegalArgumentException("Não é possível avançar para o próximo encontro");
+        }
+    }
+
+    public boolean terminou() {
+        return resultado != Resultado.EM_ANDAMENTO;
+    }
+
+    public int calcularPontuacao() {
+        return CalcularPontuacao.calcular(resultado, turno, jogador.getVida(), jogador.getVidaMaxima());
+    }
+
+    public Jogador getJogador() {
+        return jogador;
+    }
+
+    public Inimigo getInimigo() {
+        return inimigo;
+    }
+
+    public int getEncontroAtual() {
+        return encontroAtual;
+    }
+
+    public Resultado getResultado() {
+        return resultado;
+    }
+
+    public int getTurno() {
+        return turno;
+    }
+
+    public List<String> getHistorico() {
+        return Collections.unmodifiableList(historico);
+    }
+
+    private String executarAcaoJogador(Acao acao) throws AcaoInvalidaException {
+        return switch (acao) {
+            case ATACAR -> {
+                int dano = jogador.atacar(inimigo);
+                yield jogador.getNome() + " atacou e causou " + dano + " de dano.";
+            }
+            case DEFENDER -> {
+                jogador.defender();
+                yield jogador.getNome() + " defendeu.";
+            }
+            case HABILIDADE -> jogador.usarHabilidade(inimigo);
+            case POCAO -> {
+                int cura = jogador.usarPocao();
+                yield jogador.getNome() + " usou poção e recuperou " + cura + " de vida.";
+            }
+        };
+    }
+
+}
