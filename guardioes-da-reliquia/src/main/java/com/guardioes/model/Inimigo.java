@@ -13,6 +13,8 @@ public abstract class Inimigo extends Personagem {
         // TODO Auto-generated constructor stub
     }
 
+    public abstract String agir(Jogador alvo) throws AcaoInvalidaException;
+
     public int getAcoesRealizadas() {
         return acoesRealizadas;
     }
@@ -23,8 +25,6 @@ public abstract class Inimigo extends Personagem {
         }
         this.acoesRealizadas = acoesRealizadas;
     }
-
-    public abstract String decidirAcao(Personagem alvo);
 
     protected void registrarAcao() {
         setAcoesRealizadas(acoesRealizadas + 1);

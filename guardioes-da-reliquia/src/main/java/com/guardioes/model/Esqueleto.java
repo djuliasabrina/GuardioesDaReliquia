@@ -1,30 +1,34 @@
 package com.guardioes.model;
 
+import com.guardioes.exception.AcaoInvalidaException;
+
 public class Esqueleto extends Inimigo {
 
-    private static final int VIDA_INICIAL = 65;
-    private static final int ATAQUE_BASE = 12;
-    private static final double PERCENTUAL_VIDA_BAIXA = 0.30;
+    private static final int VIDA_PADRAO = 65;
+    private static final int ATAQUE_PADRAO = 12;
 
-    public Esqueleto(String nome) {
-        super(nome, VIDA_INICIAL, ATAQUE_BASE);
-        // TODO Auto-generated constructor stub
+    public Esqueleto(int vidaMaxima, int ataque) {
+        super("Esqueleto", vidaMaxima, ataque);
     }
 
-    private boolean estaComVidaBaixa() {
-        return getVida() <= getVidaMaxima() * PERCENTUAL_VIDA_BAIXA;
+    public Esqueleto() {
+        this(VIDA_PADRAO, ATAQUE_PADRAO);
+
+    }
+
+    private boolean vidaAbaixoDaMetade() {
+        return getVida() * 2 < getVidaMaxima();
     }
 
     @Override
-    public String decidirAcao(Personagem alvo) {
-        if (estaComVidaBaixa()) {
-            defender();
-            registrarAcao();
-            return getNome() + " se defendeu por ter pouca vida.";
-        }
-
+    public String agir(Jogador alvo) throws AcaoInvalidaException {
         validarAlvo(alvo);
         registrarAcao();
+
+        if (vidaAbaixoDaMetade()) {
+            defender();
+            return getNome() + "se defendeu por ter pouca vida.";
+        }
         int dano = alvo.receberDano(getAtaque());
         return getNome() + " atacou com a sua espada e causou " + dano + " de dano.";
     }
