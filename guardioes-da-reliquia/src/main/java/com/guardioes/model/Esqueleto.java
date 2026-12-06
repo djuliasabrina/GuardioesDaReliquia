@@ -27,7 +27,7 @@ public class Esqueleto extends Inimigo {
 
         if (vidaAbaixoDaMetade()) {
             defender();
-            return getNome() + "se defendeu por ter pouca vida.";
+            return getNome() + " se defendeu por ter pouca vida.";
         }
         int dano = alvo.receberDano(getAtaque());
         return getNome() + " atacou com a sua espada e causou " + dano + " de dano.";

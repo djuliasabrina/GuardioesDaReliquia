@@ -29,7 +29,8 @@ public class Partida {
 
         this.jogador = jogador;
         this.fabrica = fabrica;
-        this.encontroAtual = encontroAtual;
+        this.encontroAtual = 1;
+        this.turno = 1;
         this.resultado = Resultado.EM_ANDAMENTO;
         this.historico = new ArrayList<>();
         this.inimigo = this.fabrica.criar(this.encontroAtual);
@@ -54,9 +55,18 @@ public class Partida {
         this.fabrica = fabrica;
     }
 
-    private void validarEstadoCarregado(Jogador jogador2, Inimigo inimigo2, int encontroAtual2, int turno2,
-            Resultado resultado2, List<String> historico2, FabricaDeInimigos fabrica2) {
-        throw new UnsupportedOperationException("Unimplemented method 'validarEstadoCarregado'");
+    private void validarEstadoCarregado(Jogador jogador, Inimigo inimigo, int encontroAtual, int turno,
+            Resultado resultado, List<String> historico, FabricaDeInimigos fabrica) {
+        if (jogador == null || inimigo == null || resultado == null || historico == null || fabrica == null) {
+            throw new IllegalArgumentException("Estado da partida incompleto.");
+        }
+        if (encontroAtual < 1 || encontroAtual > MAX_ENCONTROS) {
+            throw new IllegalArgumentException("Encontro deve estar entre 1 e " + MAX_ENCONTROS);
+        }
+        if (turno < 1) {
+            throw new IllegalArgumentException("Turno deve ser maior que zero.");
+        }
+
     }
 
     public void executarAcao(Acao acao) throws AcaoInvalidaException {
@@ -89,7 +99,7 @@ public class Partida {
     }
 
     public boolean acaoPermitida(Acao acao) {
-        if (acao == null || terminou() || jogador.estaVivo() || !inimigo.estaVivo()) {
+        if (acao == null || terminou() || !jogador.estaVivo() || !inimigo.estaVivo()) {
             return false;
         }
 
@@ -104,6 +114,9 @@ public class Partida {
         if (terminou() || inimigo.estaVivo() || encontroAtual >= MAX_ENCONTROS) {
             throw new IllegalArgumentException("Não é possível avançar para o próximo encontro");
         }
+        encontroAtual++;
+        inimigo = fabrica.criar(encontroAtual);
+        historico.add("Inicio do encontro " + encontroAtual + " contra " + inimigo.getNome() + ".");
     }
 
     public boolean terminou() {
@@ -111,7 +124,8 @@ public class Partida {
     }
 
     public int calcularPontuacao() {
-        return CalcularPontuacao.calcular(resultado, turno, jogador.getVida(), jogador.getVidaMaxima());
+        int encontrosVencidos = encontroAtual - 1 + (inimigo.estaVivo() ? 0 : 1);
+        return CalcularPontuacao.calcular(resultado, turno, jogador.getVida(), encontrosVencidos);
     }
 
     public Jogador getJogador() {
