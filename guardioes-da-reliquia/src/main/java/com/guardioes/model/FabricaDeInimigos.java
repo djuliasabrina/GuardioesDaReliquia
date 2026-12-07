@@ -1,5 +1,9 @@
 package com.guardioes.model;
 
+/**
+ * Cria os inimigos correspondentes a cada encontro da partida.
+ */
+
 public class FabricaDeInimigos {
 
     private static final int TOTAL_ENCONTROS = 3;
@@ -13,8 +17,18 @@ public class FabricaDeInimigos {
     private static final int VIDA_BASE_ESQUELETO = 65;
     private static final int ATAQUE_BASE_ESQUELETO = 12;
 
+    /**
+     * Inicializa uma instância de FabricaDeInimigos.
+     */
     public FabricaDeInimigos() {
     }
+
+    /**
+     * Cria a instância correspondente ao tipo informado.
+     * 
+     * @param encontro valor utilizado na operação: encontro
+     * @return inimigo criado para o encontro informado.
+     */
 
     public Inimigo criar(int encontro) {
 

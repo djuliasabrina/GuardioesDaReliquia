@@ -13,6 +13,13 @@ public final class FabricaDeJogadores {
     private FabricaDeJogadores() {
     }
 
+    /**
+     * Cria um botão estilizado com o texto, tipo e dimensões informados.
+     * 
+     * @param tipo tipo de personagem a ser criado
+     * @param nome nome utilizado para identificar o elemento
+     * @return jogador associado à operação.
+     */
     public static Jogador criar(String tipo, String nome) {
         if (tipo == null) {
             throw new IllegalArgumentException("Tipo de jogador não pode ser nulo");
