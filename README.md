@@ -83,10 +83,20 @@ Calculada em `CalcularPontuacao`:
 
 ### Requisitos
 
-- **Java 17** ou superior (JDK)
-- **Maven** 3.x
+- **Java 17** ou superior (JDK) para compilar; **Java 21** ou superior para o `.jar` pronto
+- **Maven** 3.x (só para compilar e testar)
 
-### Rodando o `.jar`
+### Rodando o `.jar` pronto
+
+O executável está na raiz do repositório, em `GuardioesDaReliquia.jar` (compilado com Java 21, então precisa do **Java 21 ou superior** para rodar):
+
+```bash
+java -jar GuardioesDaReliquia.jar
+```
+
+### Compilando com Maven
+
+Para gerar o `.jar` a partir do código-fonte (funciona com Java 17+):
 
 ```bash
 cd guardioes-da-reliquia
@@ -103,14 +113,15 @@ cd guardioes-da-reliquia
 mvn test
 ```
 
-### Gerando o Javadoc
+### Documentação (Javadoc)
+
+O Javadoc já está gerado em `docs/javadoc/`. Abra `docs/javadoc/index.html` no navegador.
+
+Para gerar de novo, a partir da pasta `guardioes-da-reliquia`, com o `javadoc` do JDK:
 
 ```bash
-cd guardioes-da-reliquia
-mvn javadoc:javadoc
+javadoc -d ../docs/javadoc -encoding UTF-8 -docencoding UTF-8 -charset UTF-8 -sourcepath src/main/java -subpackages com.guardioes
 ```
-
-A documentação é gerada em `target/site/apidocs/` (abra o `index.html`).
 
 ---
 
@@ -119,6 +130,8 @@ A documentação é gerada em `target/site/apidocs/` (abra o `index.html`).
 ```
 GuardioesDaReliquia/
 ├── README.md
+├── GuardioesDaReliquia.jar                  # executável (Java 21+)
+├── docs/javadoc/                            # documentação Javadoc (index.html)
 └── guardioes-da-reliquia/
     ├── pom.xml
     └── src/
