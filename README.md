@@ -23,7 +23,7 @@ Você escolhe um Guardião (**Guerreiro**, **Arqueiro** ou **Mago**), dá um nom
 - Ranking dos 10 melhores, gravado em arquivo
 - Pasta de dados configurável pelo próprio jogo
 - Interface gráfica com Java Swing (5 telas, janela 1024×576)
-- 16 testes unitários com JUnit 5
+- 25 testes unitários com JUnit 5
 - Documentação com Javadoc
 - Distribuição em `.jar` executável
 
@@ -158,7 +158,7 @@ GuardioesDaReliquia/
         │   │       └── FundoPanel, EstiloBotao
         │   └── resources/                   # imagens de fundo das telas
         └── test/java/com/guardioes/
-            ├── model/        (JogadorTest, PartidaTest)
+            ├── model/        (PersonagemTest, JogadorTest, HabilidadePolimorficaTest, PartidaTest)
             └── persistence/  (RepositorioPartidaTest)
 ```
 
@@ -220,11 +220,13 @@ Os arquivos ficam por padrão em `~/.guardioes` (pasta do usuário no Windows, L
 
 ## 🧪 Testes
 
-São **16 testes** com JUnit 5 (`junit-jupiter` 5.11.3), cobrindo casos positivos e negativos:
+São **25 testes** com JUnit 5 (`junit-jupiter` 5.11.3), cobrindo casos positivos e negativos:
 
 | Classe de teste | Testes | O que cobre |
 |---|---|---|
 | `JogadorTest` | 3 | Construção de Guerreiro, Arqueiro e Mago com os atributos corretos |
+| `PersonagemTest` | 7 | Ataque e dano, defesa reduzindo o próximo dano pela metade, cura limitada à vida máxima, vida nunca negativa, validação de valores inválidos e recurso insuficiente |
+| `HabilidadePolimorficaTest` | 2 | Habilidade chamada pela referência abstrata (polimorfismo) e comportamento próprio de cada inimigo |
 | `PartidaTest` | 8 | Turno completo, habilidade sem recurso, poção sem estoque, transição de encontro, bloqueio de avanço com inimigo vivo, vitória no 3º encontro, ações bloqueadas após a derrota, pontuação nunca negativa |
 | `RepositorioPartidaTest` | 5 | Salvar e carregar preservando o estado, arquivo corrompido, dados inconsistentes, arquivo inexistente, ranking ordenado e persistente |
 
