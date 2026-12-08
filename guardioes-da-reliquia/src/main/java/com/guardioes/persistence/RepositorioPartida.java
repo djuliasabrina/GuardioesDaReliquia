@@ -35,8 +35,7 @@ public class RepositorioPartida {
     private final File arquivo;
 
     public RepositorioPartida() {
-        this(new File(System.getProperty("user.home") + File.separator + ".guardioes"
-                + File.separator + "partida.dat"));
+        this(Configuracao.arquivoPartida());
     }
 
     public RepositorioPartida(File arquivo) {
@@ -51,31 +50,28 @@ public class RepositorioPartida {
         Jogador jogador = partida.getJogador();
         Inimigo inimigo = partida.getInimigo();
 
-        File pasta = arquivo.getParentFile();
-        if (pasta != null && !pasta.exists()) {
-            pasta.mkdirs();
-        }
+        // grava em arquivo temporário e só troca pelo save anterior se terminar sem erro
+        ArquivoSeguro.gravar(arquivo, tmp -> {
+            try (DataOutputStream dos = new DataOutputStream(new FileOutputStream(tmp))) {
+                dos.writeInt(VERSAO);
+                dos.writeUTF(jogador.getClass().getSimpleName());
+                dos.writeUTF(jogador.getNome());
+                dos.writeInt(jogador.getVida());
+                dos.writeInt(jogador.getRecurso());
+                dos.writeInt(jogador.getInventario().getPocoes());
+                dos.writeInt(inimigo.getVida());
+                dos.writeInt(inimigo.getAcoesRealizadas());
+                dos.writeInt(partida.getEncontroAtual());
+                dos.writeInt(partida.getTurno());
+                dos.writeUTF(partida.getResultado().name());
 
-        // só o stream mais externo precisa ser fechado
-        try (DataOutputStream dos = new DataOutputStream(new FileOutputStream(arquivo))) {
-            dos.writeInt(VERSAO);
-            dos.writeUTF(jogador.getClass().getSimpleName());
-            dos.writeUTF(jogador.getNome());
-            dos.writeInt(jogador.getVida());
-            dos.writeInt(jogador.getRecurso());
-            dos.writeInt(jogador.getInventario().getPocoes());
-            dos.writeInt(inimigo.getVida());
-            dos.writeInt(inimigo.getAcoesRealizadas());
-            dos.writeInt(partida.getEncontroAtual());
-            dos.writeInt(partida.getTurno());
-            dos.writeUTF(partida.getResultado().name());
-
-            List<String> historico = partida.getHistorico();
-            dos.writeInt(historico.size());
-            for (String linha : historico) {
-                dos.writeUTF(linha);
+                List<String> historico = partida.getHistorico();
+                dos.writeInt(historico.size());
+                for (String linha : historico) {
+                    dos.writeUTF(linha);
+                }
             }
-        }
+        });
     }
 
     public Partida carregar() throws IOException {
